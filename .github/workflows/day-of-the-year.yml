@@ -3,7 +3,11 @@ name: Daily Telegram message
 on:
   schedule:
     - cron: "0 1 * * *"
-  workflow_dispatch: {}  
+  workflow_dispatch: {}
+
+permissions:
+  actions: write
+
 jobs:
   send:
     runs-on: ubuntu-latest
@@ -23,3 +27,6 @@ jobs:
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
         run: python day-of-the-year.py
+
+      - name: Keep workflow alive
+        uses: gautamkrishnar/keepalive-workflow@v2
