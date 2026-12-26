@@ -2,11 +2,12 @@ name: Daily Telegram message
 
 on:
   schedule:
-    - cron: "0 1 * * *"
+    - cron: "0 1 * * *"   # 01:00 UTC
   workflow_dispatch: {}
 
 permissions:
-  actions: write
+  actions: write    # to re-enable the workflow
+  contents: read    # for checkout
 
 jobs:
   send:
@@ -29,4 +30,10 @@ jobs:
         run: python day-of-the-year.py
 
       - name: Keep workflow alive
-        uses: gautamkrishnar/keepalive-workflow@v2
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+        run: |
+          file="${WORKFLOW_REF%%@*}"
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/${file##*/}/enable"
